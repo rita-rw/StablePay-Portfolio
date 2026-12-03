@@ -78,7 +78,7 @@ createEscrow()  →  [seller accepts / rejects]
 
 ## Run Locally
 
-Requires Node.js 20+, Docker (for PostgreSQL), and a Base Sepolia RPC URL (e.g. from [Alchemy](https://www.alchemy.com/)).
+Requires Node.js 20.19+, Docker (for PostgreSQL), and a Base Sepolia RPC URL (e.g. from [Alchemy](https://www.alchemy.com/)).
 
 ```bash
 git clone https://github.com/rita-rw/StablePay-Portfolio.git
@@ -88,7 +88,7 @@ cd StablePay-Portfolio
 **1. Backend**
 ```bash
 cd stablepay-back
-docker-compose up -d        # starts PostgreSQL
+docker compose up -d        # starts PostgreSQL
 cp .env.example .env        # fill in the values — see comments inside the file
 npm install
 npx prisma generate
