@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useAccount, useReadContract } from "wagmi";
 import { baseSepolia } from "wagmi/chains";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
-import { Shield } from "lucide-react";
+import { Building2, Shield } from "lucide-react";
 import { useUser } from "@/hooks/useUser";
 import { useMounted } from "@/hooks/useMounted";
 import { PLATFORM_ADDRESS, USDC_ADDRESS } from "@/lib/constants";
@@ -211,9 +211,11 @@ export default function Header() {
           {showNav && !isPlatform && user?.companyName && (
             <Link
               href="/account"
-              className="max-w-[9rem] truncate text-sm font-medium text-zinc-600 hover:text-zinc-900 transition-colors"
+              title="Account settings"
+              className="inline-flex max-w-[11rem] items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900"
             >
-              {user.companyName}
+              <Building2 className="h-4 w-4 shrink-0" />
+              <span className="truncate">{user.companyName}</span>
             </Link>
           )}
           {showNav && isPlatform && (
