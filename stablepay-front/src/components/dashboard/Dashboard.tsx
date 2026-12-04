@@ -195,7 +195,7 @@ export default function Dashboard() {
           <p className="text-xs font-semibold uppercase tracking-widest text-primary mb-2">Dashboard</p>
           <div className="flex items-center justify-between gap-4">
             <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
-              Welcome back, {user?.companyName ?? "User"}
+              {user?.companyName ?? "Your dashboard"}
             </h1>
             <Link
               href="/projects/new"
