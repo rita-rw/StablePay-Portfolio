@@ -21,7 +21,7 @@ function RegisterForm() {
   const { user, loading: userLoading, checked } = useUser();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectTo = searchParams.get("redirect") ?? "/projects";
+  const redirectTo = searchParams.get("redirect") ?? "/";
   const mounted = useMounted();
 
   const [companyName, setCompanyName] = useState("");
@@ -91,6 +91,8 @@ function RegisterForm() {
         return;
       }
 
+      // Tell every useUser (e.g. the header) to refetch, so the app menu shows without a reload
+      window.dispatchEvent(new Event("stablepay:userUpdated"));
       router.push(redirectTo);
     } catch {
       setError("Registration failed — please try again");
