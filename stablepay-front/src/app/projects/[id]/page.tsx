@@ -940,10 +940,6 @@ export default function ProjectDetailPage() {
         />
       )}
 
-      {isBuyer && hasFunded && allMilestonesPending && !isCancelled && !cancelTx.isSuccess && (
-        <CancelProject cancel={{ ...cancelTx.status, onClick: handleCancelEscrow }} />
-      )}
-
       {(isCancelled || cancelTx.isSuccess) && (
         <ClosedNotice isRejected={isRejected} hasFunded={hasFunded} />
       )}
@@ -1105,6 +1101,10 @@ export default function ProjectDetailPage() {
             );
           })}
         </div>
+      )}
+
+      {isBuyer && hasFunded && allMilestonesPending && !isCancelled && !cancelTx.isSuccess && (
+        <CancelProject cancel={{ ...cancelTx.status, onClick: handleCancelEscrow }} />
       )}
 
       {allMilestonesDone && (

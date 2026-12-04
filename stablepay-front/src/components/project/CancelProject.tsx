@@ -5,21 +5,22 @@ type CancelProjectProps = {
   cancel: TxAction;
 };
 
-/** Buyer can cancel a funded project and get everything back while no work has started. */
+/** Buyer can cancel a funded project and get everything back while no work has started.
+ *  Shown as a quiet link under the milestones (same style as before funding), not as a big red box. */
 export function CancelProject({ cancel }: CancelProjectProps) {
   return (
-    <div className="mb-6 rounded-lg border border-red-200 p-4">
-      <p className="mb-2 text-sm text-zinc-800">
-        No work has started yet. You can cancel this project and recover all funds.
+    <div className="mt-6 text-center">
+      <p className="mb-1 text-xs text-zinc-500">
+        No work has started yet, so you can still cancel and get all funds back.
       </p>
       <button
         onClick={cancel.onClick}
         disabled={cancel.isPending || cancel.isConfirming}
-        className="w-full rounded-lg border border-red-400 px-4 py-2 text-sm text-red-600 transition-colors hover:bg-red-50 disabled:opacity-50"
+        className="text-sm text-zinc-500 underline transition-colors hover:text-red-500 disabled:opacity-50"
       >
-        {txButtonLabel(cancel, "Cancel Project & Refund")}
+        {txButtonLabel(cancel, "Cancel project & refund", "Cancelling...")}
       </button>
-      {cancel.error && <p className="mt-2 text-xs text-red-500">{parseContractError(cancel.error)}</p>}
+      {cancel.error && <p className="mt-1 text-xs text-red-500">{parseContractError(cancel.error)}</p>}
     </div>
   );
 }
