@@ -27,9 +27,9 @@ Next.js 16 frontend for StablePay. Provides the client-facing UI for creating es
 src/
 ├── abi/          # Contract ABI JSON files
 ├── app/          # Next.js App Router pages
-├── components/   # Shared, dashboard, admin, and landing components
-├── hooks/        # useUser, useFactoryConfig
-├── lib/          # Auth helper, constants, formatters, validation
+├── components/   # Shared, dashboard, admin, landing and project-page components
+├── hooks/        # useUser, useTx, useEscrowStatuses, useFactoryConfig and small helpers
+├── lib/          # Auth helper, constants, formatters, validation, metadata hash, tx helpers
 ├── services/     # HTTP calls to the backend API
 └── types/        # TypeScript interfaces (Escrow, Milestone, User)
 ```
@@ -53,7 +53,7 @@ NEXT_PUBLIC_RPC_URL=""
 
 ## Run locally
 
-Requires Node.js 20+ and the backend running (see [stablepay-back](../stablepay-back/README.md)).
+Requires Node.js 20.19+ and the backend running (see [stablepay-back](../stablepay-back/README.md)).
 
 ```bash
 cd stablepay-front

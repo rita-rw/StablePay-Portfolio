@@ -10,7 +10,7 @@ Express + TypeScript backend for StablePay. Acts as a database mirror of on-chai
 - Exposes a REST API for the frontend (projects, users, milestones, events)
 - Authenticates write operations by verifying wallet signatures server-side
 - Sends optional email notifications on key events (new project, seller accepted, dispute opened, etc.)
-- Exposes `/health` and `/ready` endpoints so the listener's status can be monitored — used by Railway to detect and auto-restart a broken listener
+- Exposes `/health` and `/ready` endpoints so the listener's status can be monitored — a host such as Railway can use them to detect and restart a broken listener
 
 ## Tech Stack
 
@@ -30,14 +30,15 @@ src/
 ├── middleware/    # Zod validation middleware
 ├── routes/        # Express route definitions
 ├── services/      # Prisma DB operations (escrow, milestone, user)
-├── utils/         # Sanitization, constants, blockchain clients (read + signing)
+├── utils/         # Sanitization, constants, metadata hash, read-only blockchain client
 ├── validators/    # Zod request schemas
+├── listener/      # Blockchain event listener + DB sync (start, sync, seed, startup, chain)
 ├── app.ts         # Express app setup — CORS, rate limiting, routes, health checks
 ├── auth.ts        # Wallet signature verification middleware
 ├── index.ts       # Entry point — starts the server and the blockchain listener
-├── listener.ts    # Blockchain event listener + DB sync
 ├── mailer.ts      # Email notifications
 └── prisma.ts      # Prisma client instance
+test/              # Unit tests (node:test) — auth, hash check, validation
 ```
 
 ## Environment Variables
@@ -51,6 +52,13 @@ FACTORY_DEPLOY_BLOCK=
 PORT=
 PLATFORM_ADDRESS=
 ALLOWED_ORIGINS=
+
+# Optional — listener tuning (the defaults work, see .env.example)
+CATCH_UP_BATCH_DELAY_MS=
+LISTENER_HEARTBEAT_INTERVAL_MS=
+LISTENER_STALE_AFTER_MS=
+LISTENER_RESTART_BASE_MS=
+LISTENER_RESTART_MAX_MS=
 
 # Optional — email notifications (see below)
 SMTP_HOST=
@@ -75,6 +83,7 @@ npm install
 npx prisma generate
 npx prisma migrate dev
 npm run dev                 # http://localhost:3001
+npm test                    # 34 unit tests
 ```
 
 `PLATFORM_ADDRESS` is the public address of the platform admin wallet — leave it blank to try the app. It only unlocks the `/admin` pages. The backend holds no private key: every on-chain action — create, fund, submit, approve, resolve a dispute, change factory settings — is signed in the browser by the connected wallet, and the contracts decide who is allowed.

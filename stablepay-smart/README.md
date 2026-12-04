@@ -8,10 +8,10 @@ Solidity smart contracts for StablePay. Implements the milestone-based escrow lo
 
 - Locks buyer funds in escrow per milestone, released only when the buyer approves
 - Deducts a 2.5% platform fee on approval, plus an additional 1% if the milestone went through dispute resolution
-- Lets the seller auto-claim payment after 14 days if the buyer takes no action
+- Lets the seller auto-claim payment if the buyer takes no action (14 days by default)
 - Lets either party open a dispute, which the platform resolves by splitting the milestone amount between buyer and seller
-- Gives the seller a correction window to resubmit work before a dispute escalates
-- Refunds the buyer in full if a dispute stays unresolved after 30 days
+- Gives the seller a correction window to resubmit work before a dispute escalates (7 days by default)
+- Refunds the buyer in full if a dispute stays unresolved (30 days by default)
 
 ## Tech Stack
 
@@ -28,7 +28,7 @@ Solidity smart contracts for StablePay. Implements the milestone-based escrow lo
 ## Milestone Status Flow
 
 ```
-PENDING ─┬─→ SUBMITTED ─┬─→ PAID       (approved or auto-approved after 14 days)
+PENDING ─┬─→ SUBMITTED ─┬─→ PAID       (approved, or auto-approved after the timeout)
          │              ├─→ DISPUTED ─┬─→ RESOLVED  (split between buyer and seller)
          │              │             ├─→ PAID      (seller awarded 100%)
          │              │             ├─→ REFUNDED  (buyer awarded 100%, or dispute timeout)
@@ -66,7 +66,7 @@ git submodule update --init --recursive
 ```
 
 ```bash
-forge test        # 109 tests across 13 test contracts
+forge test        # 114 tests across 13 test contracts
 forge test -vvv   # verbose output
 forge build
 ```
