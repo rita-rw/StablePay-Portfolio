@@ -130,6 +130,7 @@ You need two wallets (e.g. two MetaMask accounts) — one buyer, one seller.
 6. **Buyer** approves it (the seller is paid) or opens a dispute
 
 **Good to know**
+- On the first start with an empty database, the backend reads all existing escrows from the chain in the background. This takes about a minute; the app works meanwhile.
 - Turn off MetaMask *Smart Transactions* while testing. Its relay can report a failure even when the transaction went through.
 - You can run the full flow up to an escalated dispute. **Resolving** a dispute needs the platform admin wallet, which is fixed in the deployed contract.
 - `npm install` shows some dependency warnings from WalletConnect/MetaMask packages pulled in by wagmi v2. They don't affect the contracts or the app.
@@ -144,6 +145,7 @@ You need two wallets (e.g. two MetaMask accounts) — one buyer, one seller.
 - **MetaMask Smart Transactions can report a false failure.** Accept, reject and milestones re-check the chain and correct themselves. Creating, funding and cancelling a project don't yet.
 - **The timeline can lose a dispute.** If the seller resubmits during a dispute, the contract clears the dispute and the timeline no longer shows it. Payments are not affected.
 - **Events while the backend is offline.** A few details only exist in events (e.g. when a project was funded, how a dispute was split). If the backend misses them, they are shown as approximate — see [`stablepay-back/README.md`](stablepay-back/README.md).
+- **Project titles live in the backend database.** The chain stores only a hash of them. If you run the app against the deployed factory with a fresh database, escrows created by others show up as "Untitled Project", dated when your backend first synced them.
 - **Dispute and delivery text is stored off-chain.** Only a hash is stored on-chain, and the backend refuses text that doesn't match it. It's cheaper and searchable, but a database is less permanent than the blockchain.
 
 ## Future Improvements
