@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useAccount } from "wagmi";
 import { useConnectModal } from "@rainbow-me/rainbowkit";
 import { useUser } from "@/hooks/useUser";
@@ -9,10 +10,11 @@ import { useMounted } from "@/hooks/useMounted";
 import Dashboard from "@/components/dashboard/Dashboard";
 import AdminDashboard from "@/components/admin/AdminDashboard";
 import { PLATFORM_ADDRESS } from "@/lib/constants";
+import { fetchUserProjects } from "@/services/projects";
 
 import {
   Shield, ArrowRight, Lock, Zap, Scale, Clock, CheckCircle2,
-  Layers, Globe, FileText, ChevronDown,
+  Layers, Globe, FileText, ChevronDown, BellRing,
 } from "lucide-react";
 
 const steps = [
@@ -75,6 +77,10 @@ export default function Landing() {
   const { user, isRegistered, checked } = useUser();
   const mounted = useMounted();
   const wasDisconnectedRef = useRef(false);
+  const router = useRouter();
+  // Set when "Create your first project" opens the wallet modal, so we can continue after connecting
+  const startAfterConnectRef = useRef(false);
+  const [waitingProjects, setWaitingProjects] = useState(0);
 
   const connected = mounted && isConnected;
   const isPlatform = !!(address && PLATFORM_ADDRESS && address.toLowerCase() === PLATFORM_ADDRESS.toLowerCase());
@@ -85,7 +91,8 @@ export default function Landing() {
     : null;
   const ctaLabel = isPlatform ? "Admin Dashboard"
     : isRegistered ? "My Projects"
-    : "Start a deal";
+    : "Register your company";
+  const needsRegistration = connected && checked && !isRegistered && !isPlatform;
 
 
   useEffect(() => {
@@ -93,6 +100,30 @@ export default function Landing() {
       wasDisconnectedRef.current = true;
     }
   }, [mounted, isConnected]);
+
+  // After connecting from "Create your first project", go straight on instead of asking for a second click.
+  // A registered user or the admin sees their dashboard right here, so only registration needs a redirect.
+  useEffect(() => {
+    if (!startAfterConnectRef.current || !connected || !checked) return;
+    startAfterConnectRef.current = false;
+    if (!isRegistered && !isPlatform) router.push("/register");
+  }, [connected, checked, isRegistered, isPlatform, router]);
+
+  // An unregistered wallet may already be the seller of a project: tell them, so they know why to register.
+  useEffect(() => {
+    if (!needsRegistration || !address) return;
+    let cancelled = false;
+    fetchUserProjects(address)
+      .then((projects) => {
+        if (cancelled) return;
+        const waiting = projects.filter(
+          (p) => p.seller.toLowerCase() === address.toLowerCase() && p.status === "CREATED",
+        ).length;
+        setWaitingProjects(waiting);
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [needsRegistration, address]);
 
   useEffect(() => {
     if (wasDisconnectedRef.current && connected) {
@@ -142,7 +173,10 @@ export default function Landing() {
                 </Link>
               ) : (
                 <button
-                  onClick={openConnectModal}
+                  onClick={() => {
+                    startAfterConnectRef.current = true;
+                    openConnectModal?.();
+                  }}
                   className="inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 px-8 py-3.5 text-sm font-semibold text-white transition-all hover:bg-zinc-700"
                 >
                   Create your first project <ArrowRight className="h-4 w-4" />
@@ -151,6 +185,17 @@ export default function Landing() {
             </div>
 
             {/* Auth state */}
+            {needsRegistration && waitingProjects > 0 && (
+              <div className="mx-auto mt-4 inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-900">
+                <BellRing className="h-4 w-4 shrink-0 text-amber-600" />
+                <span>
+                  <span className="font-semibold">
+                    You have {waitingProjects === 1 ? "a project" : `${waitingProjects} projects`} waiting for you.
+                  </span>{" "}
+                  Register your company to review {waitingProjects === 1 ? "it" : "them"}.
+                </span>
+              </div>
+            )}
             {connected && isRegistered && !isPlatform && user?.companyName && (
               <p className="mt-2 text-sm text-zinc-500">
                 Signed in as <span className="font-semibold text-zinc-900">{user.companyName}</span>
