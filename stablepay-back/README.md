@@ -8,7 +8,7 @@ Express + TypeScript backend for StablePay. Acts as a database mirror of on-chai
 
 - Listens to 14 on-chain events in real time and syncs them to the database
 - Exposes a REST API for the frontend (projects, users, milestones, events)
-- Authenticates write operations by verifying wallet signatures server-side
+- Authenticates write operations by verifying wallet signatures server-side, and only saves delivery and dispute text if it matches the hash stored on-chain
 - Sends optional email notifications on key events (new project, seller accepted, dispute opened, etc.)
 - Exposes `/health` and `/ready` endpoints so the listener's status can be monitored — a host such as Railway can use them to detect and restart a broken listener
 
@@ -19,17 +19,17 @@ Express + TypeScript backend for StablePay. Acts as a database mirror of on-chai
 - **viem** — blockchain reads and event listening
 - **Zod** — request validation
 - **Nodemailer** — transactional email notifications
-- **cors** + **express-rate-limit** — origin allowlist and per-endpoint rate limiting
+- **cors** + **express-rate-limit** — origin allowlist and separate rate limits for reads and writes
 
 ## Structure
 
 ```
 src/
-├── abi/           # Contract ABI definitions (read/write functions, events)
+├── abi/           # Contract ABI definitions (read functions and events)
 ├── controllers/   # Route handlers (projects, users, admin)
 ├── middleware/    # Zod validation middleware
 ├── routes/        # Express route definitions
-├── services/      # Prisma DB operations (escrow, milestone, user)
+├── services/      # Prisma DB operations (escrow, milestone, user) and on-chain milestone reads
 ├── utils/         # Sanitization, constants, metadata hash, read-only blockchain client
 ├── validators/    # Zod request schemas
 ├── listener/      # Blockchain event listener + DB sync (start, sync, seed, startup, chain)
@@ -86,7 +86,7 @@ npm run dev                 # http://localhost:3001
 npm test                    # 34 unit tests
 ```
 
-`PLATFORM_ADDRESS` is the public address of the platform admin wallet — leave it blank to try the app. It only unlocks the `/admin` pages. The backend holds no private key: every on-chain action — create, fund, submit, approve, resolve a dispute, change factory settings — is signed in the browser by the connected wallet, and the contracts decide who is allowed.
+`PLATFORM_ADDRESS` is the public address of the platform admin wallet — leave it blank to try the app. It only unlocks the `/admin` API routes behind the admin pages. The backend holds no private key: every on-chain action — create, fund, submit, approve, resolve a dispute, change factory settings — is signed in the browser by the connected wallet, and the contracts decide who is allowed.
 
 ### Email notifications (optional)
 

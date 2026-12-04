@@ -43,6 +43,7 @@ The smart contracts are the source of truth. The backend listens to 14 on-chain 
 
 ## Key Features
 
+- **Seller acceptance** — the seller must accept a project before the buyer can fund it, so money is never locked with a seller who never answers
 - **Milestone escrow** — funds locked per milestone, released only on approval
 - **Auto-approval** — seller can claim payment if the buyer does not act (14 days by default)
 - **Dispute resolution** — platform can split a milestone between buyer and seller
@@ -96,7 +97,7 @@ npx prisma migrate dev
 npm run dev                 # http://localhost:3001
 ```
 
-`PLATFORM_ADDRESS` is the public address of the platform admin wallet — leave it blank to try the app. It only unlocks the `/admin` pages. The backend holds no private key: every on-chain action — create, fund, submit, approve, resolve a dispute, change factory settings — is signed in the browser by the connected wallet, and the contracts decide who is allowed.
+`PLATFORM_ADDRESS` is the public address of the platform admin wallet — leave it blank to try the app. It only unlocks the admin pages (Dispute Management and Admin Settings). The backend holds no private key: every on-chain action — create, fund, submit, approve, resolve a dispute, change factory settings — is signed in the browser by the connected wallet, and the contracts decide who is allowed.
 
 **2. Frontend**
 ```bash
