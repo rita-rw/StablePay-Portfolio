@@ -361,10 +361,10 @@ for (let i = 0; i < milestoneCount; i++) {
 | RPC | `https://sepolia.base.org` |
 | Block explorer | `https://sepolia.basescan.org` |
 | USDC address | `0x036CbD53842c5426634e7929541eC2318f3dCF7e` |
-| Faucet (ETH) | `https://www.coinbase.com/faucets/base-ethereum-goerli-faucet` |
+| Faucet (ETH) | `https://www.alchemy.com/faucets/base-sepolia` |
 
 ### Getting testnet USDC
-Base Sepolia USDC is a mock contract. You can mint test tokens or use a faucet. Check the USDC contract on BaseScan for a `mint` function, or ask the team for test tokens.
+The USDC on Base Sepolia is Circle's official test token. Get free test USDC from `https://faucet.circle.com` (choose Base Sepolia).
 
 ---
 

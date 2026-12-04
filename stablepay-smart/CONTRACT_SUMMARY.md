@@ -1,8 +1,8 @@
 # StablePay Smart Contracts — Summary
 
-> A reference document for the team. Read this to understand what we built,
-> in what order, and how the contract logic works.
-> Last updated: August 2026
+> A technical reference for the contracts: what they do, how they grew,
+> and how the contract logic works.
+> Last updated: December 2026
 
 ---
 
@@ -49,7 +49,7 @@ work is approved.
 | Role | Who | What they can do |
 |------|-----|-----------------|
 | **Buyer** | The company paying | Create escrow, fund it, approve milestones, open disputes, cancel |
-| **Seller** | The company delivering | Submit milestones, resubmit during disputes, claim auto-approval, open disputes |
+| **Seller** | The company delivering | Accept or reject the project, submit milestones, resubmit during disputes, escalate disputes, claim auto-approval, open disputes |
 | **Platform** | StablePay (us) | Resolve disputes, manage token whitelist, change fee and config |
 
 ---
@@ -81,32 +81,45 @@ We ran an internal audit and found 9 issues. All were fixed before continuing:
 | 8 | Low | Unused struct fields (`buyerApproved`, `sellerApproved`) wasting gas | Removed both fields from the struct |
 | 9 | Low | Fee-on-transfer tokens would break accounting | Added NatSpec warning — handle via token whitelist |
 
-### Phase 4 — Feature Sprint (3 parallel branches)
+### Phase 4 — Feature Sprint
 
-After the audit, the team split into 3 branches:
-
-**Person A — Fee frontrunning protection + deploy config**
+**Fee frontrunning protection + deploy config**
 - Added `maxFeeBps` parameter to `createEscrow()` — buyer declares the max fee they accept
 - If platform raises fee between page load and transaction mining, the tx reverts (not silently overcharged)
 - Pinned Solidity compiler to `0.8.28` in `foundry.toml`
 - Wrote `.env.example` template
-- Rewrote deploy script with mainnet safety block and auto USDC approval
+- Rewrote deploy script with a mainnet safety block
 
-**Person B — Seller correction window during disputes**
+**Seller correction window during disputes**
 - Added `resubmitDuringDispute()` — seller can fix and resubmit within a correction window (originally fixed at 7 days)
 - Platform is blocked from resolving during the correction window
 - After resubmit, normal flow resumes (buyer can approve or dispute again)
 
-**Person C — Dispute timeout protection**
+**Dispute timeout protection**
 - Added `claimDisputeTimeout()` — if platform doesn't resolve within 30 days, buyer or seller can trigger a timeout
-- Buyer gets refund minus 1% dispute fee — safety net against inactive or malicious platform
+- Safety net against an inactive or malicious platform (the 1% dispute fee on timeout was removed later — see Phase 6)
 
-**Final test count (team phase): 81 tests, all passing**
+**Test count: 81 tests, all passing**
 
-### Since Then — Solo Maintenance
+### Phase 5 — Version 2
 
-- 28 additional tests written solo after the team phase ended (**109 tests total**, across 13 test contracts)
-- The correction window was refactored from a fixed 7-day constant into a configurable factory-level setting (`defaultCorrectionWindowDays`, 0–30 days, **default: 7 days**), locked per-escrow at creation. See the Timers and Constants sections below for the current behavior.
+- **Seller acceptance:** `acceptProject()` / `rejectProject()` — the seller must accept before the buyer can fund
+- **`sellerEscalate()`:** the seller can send a buyer-opened dispute straight to the platform
+- **Configurable correction window:** from a fixed 7-day constant to a factory-level setting (`defaultCorrectionWindowDays`, 0–30 days), locked per escrow at creation
+- **`nonReentrant`** on `submitMilestone()`, `openDispute()` and `resubmitDuringDispute()`
+
+**Test count: 109 tests, all passing**
+
+### Phase 6 — Security Review + Redeploy
+
+- `sellerEscalate()` no longer resets `disputeOpenedAt`
+- The buyer can't open a dispute after the auto-approval time has passed
+- `claimDisputeTimeout()` takes no fee — the platform did not resolve the dispute, so it earns nothing
+- `resubmitDuringDispute()` and `resolveDispute()` no longer share a boundary second
+- The correction window defaults to 7 days in the factory constructor
+- The deploy script no longer approves the token (it would have reverted); a new factory was deployed with a new platform wallet and verified on Basescan
+
+**Test count: 114 tests across 13 test contracts, all passing**
 
 ---
 
@@ -137,7 +150,7 @@ SUBMITTED
           │     ├── buyer gets 100%   → REFUNDED
           │     └── both get some     → RESOLVED
           │
-          └── 30 days pass, anyone calls claimDisputeTimeout() → REFUNDED
+          └── 30 days pass, buyer or seller calls claimDisputeTimeout() → REFUNDED
 ```
 
 **Status values (as stored on-chain):**
