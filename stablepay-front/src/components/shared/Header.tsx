@@ -11,6 +11,9 @@ import { useMounted } from "@/hooks/useMounted";
 import { PLATFORM_ADDRESS, USDC_ADDRESS } from "@/lib/constants";
 import { usePathname } from "next/navigation";
 
+// Minimum space between the centered links and the logo / wallet on each side (px)
+const NAV_CENTER_MARGIN = 32;
+
 const ERC20_BALANCE_ABI = [
   {
     type: "function",
@@ -105,6 +108,7 @@ export default function Header() {
   const navRef = useRef<HTMLElement>(null);
   const walletRef = useRef<HTMLDivElement>(null);
   const [navOnOwnRow, setNavOnOwnRow] = useState(false);
+  const [navCentered, setNavCentered] = useState(false);
 
   useLayoutEffect(() => {
     const row = rowRef.current;
@@ -116,6 +120,7 @@ export default function Header() {
     const measure = () => {
       if (!nav || getComputedStyle(nav).display === "none") {
         setNavOnOwnRow(false);
+        setNavCentered(false);
         return;
       }
 
@@ -130,12 +135,20 @@ export default function Header() {
         linkGap * Math.max(0, children.length - 1);
       const needed = logo.offsetWidth + linksWidth + wallet.offsetWidth + rowGap * 2;
       const available = row.clientWidth - pad;
-      setNavOnOwnRow(needed > available + 1);
+
+      // Center the links in the header as long as they fit between the logo and the wallet
+      const half = row.clientWidth / 2;
+      const leftRoom = half - Number.parseFloat(rowStyle.paddingLeft) - logo.offsetWidth;
+      const rightRoom = half - Number.parseFloat(rowStyle.paddingRight) - wallet.offsetWidth;
+      const centered = linksWidth / 2 + NAV_CENTER_MARGIN <= Math.min(leftRoom, rightRoom);
+      setNavCentered(centered);
+      setNavOnOwnRow(!centered && needed > available + 1);
     };
 
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(row);
+    observer.observe(wallet);
     return () => observer.disconnect();
   }, [showNav, isPlatform, user?.companyName, mounted]);
   const sessionPending = !mounted || status === "connecting" || status === "reconnecting" || (mounted && isConnected && !checked);
@@ -158,21 +171,24 @@ export default function Header() {
   });
   const pathname = usePathname();
   const isLanding = pathname === "/" || pathname === "/faq" || pathname === "/register" || pathname.startsWith("/projects") || pathname.startsWith("/dispute-management") || pathname.startsWith("/admin-settings");
+  // Active page is darker, so you can see where you are
+  const navLinkClass = (active: boolean) =>
+    `font-medium transition-colors ${active ? "text-zinc-900" : "text-zinc-500 hover:text-zinc-900"}`;
   const appNavLinks = (
     <>
-      <Link href="/" className="text-zinc-500 hover:text-zinc-900 transition-colors">
+      <Link href="/" className={navLinkClass(pathname === "/")}>
         Dashboard
       </Link>
-      <Link href="/projects" className="text-zinc-500 hover:text-zinc-900 transition-colors">
+      <Link href="/projects" className={navLinkClass(pathname.startsWith("/projects"))}>
         {isPlatform ? "All Projects" : "My Projects"}
       </Link>
       {isPlatform && (
-        <Link href="/dispute-management" className="text-zinc-500 hover:text-zinc-900 transition-colors">
+        <Link href="/dispute-management" className={navLinkClass(pathname.startsWith("/dispute-management"))}>
           Dispute Management
         </Link>
       )}
       {isPlatform && (
-        <Link href="/admin-settings" className="text-zinc-500 hover:text-zinc-900 transition-colors">
+        <Link href="/admin-settings" className={navLinkClass(pathname.startsWith("/admin-settings"))}>
           Admin Settings
         </Link>
       )}
@@ -190,7 +206,7 @@ export default function Header() {
         </Link>
 
         {(pathname === "/" || pathname === "/faq") && !showNav && !sessionPending && (
-          <nav className="hidden min-w-0 flex-1 items-center gap-8 text-sm md:flex">
+          <nav className="hidden min-w-0 flex-1 items-center gap-8 text-[17px] font-medium md:flex">
             <Link href="/#how-it-works" className="text-zinc-500 hover:text-zinc-900 transition-colors">How it works</Link>
             <Link href="/#pricing" className="text-zinc-500 hover:text-zinc-900 transition-colors">Pricing</Link>
             <Link href="/faq" className="text-zinc-500 hover:text-zinc-900 transition-colors">FAQ</Link>
@@ -199,8 +215,12 @@ export default function Header() {
         {showNav && (
           <nav
             ref={navRef}
-            className={`flex items-center gap-x-10 gap-y-1 text-sm xl:hidden ${
-              navOnOwnRow ? "order-last w-full flex-wrap" : "shrink-0 flex-nowrap"
+            className={`flex items-center gap-x-12 gap-y-1 text-[17px] ${
+              navCentered
+                ? "absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex-nowrap"
+                : navOnOwnRow
+                  ? "order-last w-full flex-wrap"
+                  : "shrink-0 flex-nowrap"
             }`}
           >
             {appNavLinks}
@@ -275,15 +295,6 @@ export default function Header() {
           </div>
         </div>
       </div>
-      {showNav && (
-        <div className="pointer-events-none absolute inset-0 z-10 hidden xl:block">
-          <div className="mx-auto flex h-full max-w-4xl items-center px-4">
-            <nav className="pointer-events-auto flex flex-wrap items-center gap-x-20 gap-y-1 text-sm">
-              {appNavLinks}
-            </nav>
-          </div>
-        </div>
-      )}
     </header>
   );
 }
