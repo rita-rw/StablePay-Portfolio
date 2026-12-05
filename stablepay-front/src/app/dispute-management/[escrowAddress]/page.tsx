@@ -13,6 +13,7 @@ import { useMounted } from "@/hooks/useMounted";
 import { useWriteContractOnce } from "@/hooks/useWriteContractOnce";
 import { useNow } from "@/hooks/useNow";
 import { MilestonePayment } from "@/components/project/MilestonePayment";
+import { LinkifiedText } from "@/components/shared/LinkifiedText";
 
 /** Compact "2d 3h" / "3h 10m" / "5m" style remaining-time label. */
 function formatDuration(ms: number): string {
@@ -401,7 +402,7 @@ export default function AdminProjectDisputesPage() {
                   <div className="rounded-lg border border-zinc-900 bg-zinc-50 px-4 py-3">
                     <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Seller delivery message</p>
                     {backendMilestones[dispute.milestoneIndex]?.deliveryReference
-                      ? <p className="whitespace-pre-wrap break-words text-sm text-zinc-800">{backendMilestones[dispute.milestoneIndex].deliveryReference}</p>
+                      ? <LinkifiedText text={backendMilestones[dispute.milestoneIndex].deliveryReference ?? ""} className="whitespace-pre-wrap break-words text-sm text-zinc-800" />
                       : <p className="text-sm text-zinc-400 italic">No delivery submitted</p>
                     }
                   </div>

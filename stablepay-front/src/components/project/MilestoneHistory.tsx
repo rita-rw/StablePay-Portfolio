@@ -1,5 +1,6 @@
 import { formatDate, shortAddr } from "@/lib/formatters";
 import { MilestonePayment } from "@/components/project/MilestonePayment";
+import { LinkifiedText } from "@/components/shared/LinkifiedText";
 
 type MilestoneHistoryProps = {
   milestone: {
@@ -63,7 +64,7 @@ export function MilestoneHistory({
       {deliveryText && (
         <div className="mt-3 rounded-lg border border-zinc-900 bg-zinc-50 p-3 text-xs">
           <p className="mb-1 font-semibold text-zinc-500 uppercase tracking-wider text-[10px]">Seller delivery message</p>
-          <p className="whitespace-pre-wrap break-words text-zinc-800">{deliveryText}</p>
+          <LinkifiedText text={deliveryText} className="whitespace-pre-wrap break-words text-zinc-800" />
         </div>
       )}
       {(status === "ESCALATED" || processingAs === "ESCALATED") && (
