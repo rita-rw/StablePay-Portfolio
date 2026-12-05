@@ -20,8 +20,9 @@ During the internship, a small team of junior developers — including me — bu
 
 ### Tested it like a real user
 - **Anyone can set it up from the README.** Cloned the repo into an empty folder and followed only the README. The app worked, but a new developer would have got stuck on a missing setup step — fixed in the READMEs
+- **New users know where to start.** A second clean-clone test, this time as a brand-new user, showed that the first steps were confusing. Now the landing page leads straight to registration, the menu appears right after signing up, and a seller with a waiting project is told to register
 - **Every feature checked by hand.** About 55 checks in 11 areas with a written checklist, using buyer, seller, admin and unregistered wallets
-- **Every bug tracked.** Logged about 140 findings in a register since August and fixed over 110 of them — the rest were looked into and left as deliberate choices or later improvements
+- **Every bug tracked.** Logged about 155 findings in a register since August and fixed over 120 of them — the rest were looked into and left as deliberate choices or later improvements
 - **Emails work, but are off by default.** Tested all 11 notification types with a real inbox. Email stays off unless you add your own mail settings — on a public demo anyone can register any address, so the server could be used to send mail to strangers
 
 ### Made sure the money adds up
@@ -43,6 +44,7 @@ During the internship, a small team of junior developers — including me — bu
 - **Automated tests:** 114 contract tests and 34 backend tests *(auth, hash check, validation)*
 - **Every change to `main` is checked** by GitHub Actions: contract tests and formatting, backend build and tests, frontend build and lint
 - **Safe to publish:** checked every commit for leaked secrets before making the repository public
+- **No critical security warnings in dependencies.** Ran `npm audit` and fixed every critical warning without breaking upgrades *(Next.js 16.3.5 → 16.5.0, among others)*. The remaining warnings come from wagmi v2's wallet libraries and wait for a planned upgrade to v3
 - **Clear docs:** rewrote all four READMEs, documented every environment variable, and added the MIT license
 
 ## How I work
