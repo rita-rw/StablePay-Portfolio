@@ -153,6 +153,7 @@ You need two wallets (e.g. two MetaMask accounts) — one buyer, one seller.
 - **Safer dispute resolution:** a multisig admin wallet, plus a 48-hour delay and an appeal step before a decision is final
 - **Easier sign-in:** email or Google login (Web3Auth), and a login session instead of short-lived signatures
 - **Dispute chat** between buyer and seller
+- **File attachments for deliveries:** stored on IPFS, with the file's hash on-chain so the buyer can verify it
 - **More automated tests:** API tests and end-to-end tests of the whole flow (Playwright)
 - **Fix the two issues above:** re-check the chain after every transaction, and build the timeline from the event log
 - **Upgrade wagmi v2 → v3** to clear the dependency warnings
