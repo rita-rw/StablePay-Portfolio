@@ -68,28 +68,33 @@ export function MilestoneHistory({
         </div>
       )}
       {(status === "ESCALATED" || processingAs === "ESCALATED") && (
-        <div className="mt-3 border-l-2 border-red-500 bg-zinc-50 px-3 py-2 text-xs rounded-r-md space-y-1">
-          <p className="mb-1.5 font-semibold text-red-600 uppercase tracking-wider text-[10px]">Escalated</p>
-          <p className="text-zinc-700">
-            <span className="font-medium text-zinc-600">Buyer opened dispute:</span>{" "}
-            {buyerCompany ?? (buyer ? shortAddr(buyer) : "Buyer")}
-            {m.disputeOpenedAt && <span className="text-zinc-400"> · {formatDate(m.disputeOpenedAt)}</span>}
-          </p>
-          {disputeReason && (
-            <p className="text-zinc-800">
-              <span className="font-medium text-zinc-600">Dispute reason:</span> {linkify(disputeReason)}
+        // Two blocks with their own red line, so the buyer's and the seller's notes read as separate entries
+        <div className="mt-3 space-y-1 text-xs">
+          <div className="border-l-2 border-red-500 bg-zinc-50 px-3 py-2 rounded-r-md space-y-1">
+            <p className="mb-1.5 font-semibold text-red-600 uppercase tracking-wider text-[10px]">Escalated</p>
+            <p className="text-zinc-700">
+              <span className="font-medium text-zinc-600">Buyer opened dispute:</span>{" "}
+              {buyerCompany ?? (buyer ? shortAddr(buyer) : "Buyer")}
+              {m.disputeOpenedAt && <span className="text-zinc-400"> · {formatDate(m.disputeOpenedAt)}</span>}
             </p>
-          )}
-          <p className="text-zinc-700">
-            <span className="font-medium text-zinc-600">Seller escalated to admin</span>
-            {m.disputeEscalatedAt && <span className="text-zinc-400"> · {formatDate(m.disputeEscalatedAt)}</span>}
-          </p>
-          {escalationReason && (
-            <p className="text-zinc-800">
-              <span className="font-medium text-zinc-600">Escalation reason:</span> {linkify(escalationReason)}
+            {disputeReason && (
+              <p className="text-zinc-800">
+                <span className="font-medium text-zinc-600">Dispute reason:</span> {linkify(disputeReason)}
+              </p>
+            )}
+          </div>
+          <div className="border-l-2 border-red-500 bg-zinc-50 px-3 py-2 rounded-r-md space-y-1">
+            <p className="text-zinc-700">
+              <span className="font-medium text-zinc-600">Seller escalated to admin</span>
+              {m.disputeEscalatedAt && <span className="text-zinc-400"> · {formatDate(m.disputeEscalatedAt)}</span>}
             </p>
-          )}
-          <p className="text-zinc-500 italic">The platform is reviewing and will resolve this dispute.</p>
+            {escalationReason && (
+              <p className="text-zinc-800">
+                <span className="font-medium text-zinc-600">Escalation reason:</span> {linkify(escalationReason)}
+              </p>
+            )}
+            <p className="text-zinc-500 italic">The platform is reviewing and will resolve this dispute.</p>
+          </div>
         </div>
       )}
       {showDisputeBox && (
