@@ -409,20 +409,20 @@ export default function AdminProjectDisputesPage() {
                   <div className="border-l-2 border-red-500 bg-zinc-50 px-4 py-3 rounded-r-md">
                     <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-red-600">Dispute</p>
                     {backendMilestones[dispute.milestoneIndex]?.disputeReason
-                      ? <p className="text-sm text-zinc-800">{backendMilestones[dispute.milestoneIndex].disputeReason}</p>
+                      ? <LinkifiedText text={backendMilestones[dispute.milestoneIndex].disputeReason ?? ""} className="text-sm text-zinc-800" />
                       : <p className="text-sm text-zinc-400 italic">No reason provided</p>
                     }
                   </div>
                   {dispute.isEscalated && backendMilestones[dispute.milestoneIndex]?.escalationReason && (
                     <div className="border-l-2 border-orange-400 bg-orange-50/40 px-4 py-3 rounded-r-md">
                       <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-orange-600">Seller escalation reason</p>
-                      <p className="text-sm text-zinc-800">{backendMilestones[dispute.milestoneIndex].escalationReason}</p>
+                      <LinkifiedText text={backendMilestones[dispute.milestoneIndex].escalationReason ?? ""} className="text-sm text-zinc-800" />
                     </div>
                   )}
                   {backendMilestones[dispute.milestoneIndex]?.sellerResponse && (
                     <div className="border-l-2 border-zinc-500 bg-zinc-50 px-4 py-3 rounded-r-md">
                       <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-600">Seller&apos;s response</p>
-                      <p className="whitespace-pre-wrap break-words text-sm text-zinc-800">{backendMilestones[dispute.milestoneIndex].sellerResponse}</p>
+                      <LinkifiedText text={backendMilestones[dispute.milestoneIndex].sellerResponse ?? ""} className="whitespace-pre-wrap break-words text-sm text-zinc-800" />
                     </div>
                   )}
                 </div>

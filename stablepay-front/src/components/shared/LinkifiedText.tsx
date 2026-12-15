@@ -10,8 +10,8 @@ type LinkifiedTextProps = {
   className?: string;
 };
 
-/** Shows user text as-is, but turns http(s) links into links that open in a new tab. */
-export function LinkifiedText({ text, className }: LinkifiedTextProps) {
+/** Returns user text as-is, but with http(s) links turned into links that open in a new tab. */
+export function linkify(text: string): ReactNode[] {
   const parts: ReactNode[] = [];
   let last = 0;
 
@@ -33,6 +33,10 @@ export function LinkifiedText({ text, className }: LinkifiedTextProps) {
     last = start + url.length;
   }
   if (last < text.length) parts.push(text.slice(last));
+  return parts;
+}
 
-  return <p className={className}>{parts}</p>;
+/** A paragraph of user text with clickable links. */
+export function LinkifiedText({ text, className }: LinkifiedTextProps) {
+  return <p className={className}>{linkify(text)}</p>;
 }

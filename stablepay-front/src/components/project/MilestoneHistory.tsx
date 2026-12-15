@@ -1,6 +1,6 @@
 import { formatDate, shortAddr } from "@/lib/formatters";
 import { MilestonePayment } from "@/components/project/MilestonePayment";
-import { LinkifiedText } from "@/components/shared/LinkifiedText";
+import { LinkifiedText, linkify } from "@/components/shared/LinkifiedText";
 
 type MilestoneHistoryProps = {
   milestone: {
@@ -77,7 +77,7 @@ export function MilestoneHistory({
           </p>
           {disputeReason && (
             <p className="text-zinc-800">
-              <span className="font-medium text-zinc-600">Dispute reason:</span> {disputeReason}
+              <span className="font-medium text-zinc-600">Dispute reason:</span> {linkify(disputeReason)}
             </p>
           )}
           <p className="text-zinc-700">
@@ -86,7 +86,7 @@ export function MilestoneHistory({
           </p>
           {escalationReason && (
             <p className="text-zinc-800">
-              <span className="font-medium text-zinc-600">Escalation reason:</span> {escalationReason}
+              <span className="font-medium text-zinc-600">Escalation reason:</span> {linkify(escalationReason)}
             </p>
           )}
           <p className="text-zinc-500 italic">The platform is reviewing and will resolve this dispute.</p>
@@ -103,12 +103,12 @@ export function MilestoneHistory({
           )}
           {disputeReason && (
             <p className="mb-1 text-zinc-800">
-              <span className="font-medium text-zinc-600">Reason:</span> {disputeReason}
+              <span className="font-medium text-zinc-600">Reason:</span> {linkify(disputeReason)}
             </p>
           )}
           {sellerResponse && (
             <p className="mb-1 whitespace-pre-wrap break-words text-zinc-800">
-              <span className="font-medium text-zinc-600">Seller&apos;s response:</span> {sellerResponse}
+              <span className="font-medium text-zinc-600">Seller&apos;s response:</span> {linkify(sellerResponse)}
             </p>
           )}
           {disputeOpenedAt && (
@@ -125,7 +125,7 @@ export function MilestoneHistory({
           )}
           {isDisputeOutcome && escalationReason && (
             <p className="mt-1 whitespace-pre-wrap break-words text-zinc-800">
-              <span className="font-medium text-zinc-600">Escalation reason:</span> {escalationReason}
+              <span className="font-medium text-zinc-600">Escalation reason:</span> {linkify(escalationReason)}
             </p>
           )}
           {isDisputeOutcome && m.paidAt && (
@@ -136,7 +136,7 @@ export function MilestoneHistory({
           )}
           {isDisputeOutcome && m.resolutionNote && (
             <p className="mt-1 whitespace-pre-wrap break-words text-zinc-800">
-              <span className="font-medium text-zinc-600">Decision by StablePay:</span> {m.resolutionNote}
+              <span className="font-medium text-zinc-600">Decision by StablePay:</span> {linkify(m.resolutionNote)}
             </p>
           )}
         </div>
