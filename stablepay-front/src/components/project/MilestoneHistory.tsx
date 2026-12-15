@@ -73,24 +73,24 @@ export function MilestoneHistory({
           <div className="border-l-2 border-red-500 bg-zinc-50 px-3 py-2 rounded-r-md space-y-1">
             <p className="mb-1.5 font-semibold text-red-600 uppercase tracking-wider text-[10px]">Escalated</p>
             <p className="text-zinc-700">
-              <span className="font-medium text-zinc-600">Buyer opened dispute:</span>{" "}
+              <span className="font-semibold text-zinc-900">Buyer opened dispute:</span>{" "}
               {buyerCompany ?? (buyer ? shortAddr(buyer) : "Buyer")}
               {m.disputeOpenedAt && <span className="text-zinc-400"> · {formatDate(m.disputeOpenedAt)}</span>}
             </p>
             {disputeReason && (
               <p className="text-zinc-800">
-                <span className="font-medium text-zinc-600">Dispute reason:</span> {linkify(disputeReason)}
+                <span className="font-semibold text-zinc-900">Dispute reason:</span> {linkify(disputeReason)}
               </p>
             )}
           </div>
           <div className="border-l-2 border-red-500 bg-zinc-50 px-3 py-2 rounded-r-md space-y-1">
             <p className="text-zinc-700">
-              <span className="font-medium text-zinc-600">Seller escalated to admin</span>
+              <span className="font-semibold text-zinc-900">Seller escalated to admin</span>
               {m.disputeEscalatedAt && <span className="text-zinc-400"> · {formatDate(m.disputeEscalatedAt)}</span>}
             </p>
             {escalationReason && (
               <p className="text-zinc-800">
-                <span className="font-medium text-zinc-600">Escalation reason:</span> {linkify(escalationReason)}
+                <span className="font-semibold text-zinc-900">Escalation reason:</span> {linkify(escalationReason)}
               </p>
             )}
             <p className="text-zinc-500 italic">The platform is reviewing and will resolve this dispute.</p>
@@ -98,51 +98,57 @@ export function MilestoneHistory({
         </div>
       )}
       {showDisputeBox && (
-        <div className="mt-3 border-l-2 border-red-500 bg-zinc-50 px-3 py-2 text-xs rounded-r-md">
-          <p className="mb-1.5 font-semibold text-red-600 uppercase tracking-wider text-[10px]">Dispute</p>
-          {openedBy && (
-            <p className="mb-1 text-zinc-700">
-              <span className="font-medium text-zinc-600">Opened by ({isByBuyer ? "Buyer" : "Seller"}):</span>{" "}
-              {(isByBuyer ? buyerCompany : sellerCompany) ?? shortAddr(openedBy)}
-            </p>
+        // Separate blocks for the buyer's side, the seller's side and the decision, so each reads on its own
+        <div className="mt-3 space-y-1 text-xs">
+          <div className="border-l-2 border-red-500 bg-zinc-50 px-3 py-2 rounded-r-md space-y-1">
+            <p className="mb-1.5 font-semibold text-red-600 uppercase tracking-wider text-[10px]">Dispute</p>
+            {openedBy && (
+              <p className="text-zinc-700">
+                <span className="font-semibold text-zinc-900">Opened by ({isByBuyer ? "Buyer" : "Seller"}):</span>{" "}
+                {(isByBuyer ? buyerCompany : sellerCompany) ?? shortAddr(openedBy)}
+                {disputeOpenedAt && <span className="text-zinc-400"> · {formatDate(disputeOpenedAt)}</span>}
+              </p>
+            )}
+            {disputeReason && (
+              <p className="whitespace-pre-wrap break-words text-zinc-800">
+                <span className="font-semibold text-zinc-900">Reason:</span> {linkify(disputeReason)}
+              </p>
+            )}
+          </div>
+          {(sellerResponse || (isDisputeOutcome && (m.disputeEscalatedAt || escalationReason))) && (
+            <div className="border-l-2 border-red-500 bg-zinc-50 px-3 py-2 rounded-r-md space-y-1">
+              {sellerResponse && (
+                <p className="whitespace-pre-wrap break-words text-zinc-800">
+                  <span className="font-semibold text-zinc-900">Seller&apos;s response:</span> {linkify(sellerResponse)}
+                </p>
+              )}
+              {isDisputeOutcome && m.disputeEscalatedAt && (
+                <p className="text-zinc-700">
+                  <span className="font-semibold text-zinc-900">Seller escalated to admin</span>
+                  <span className="text-zinc-400"> · {formatDate(m.disputeEscalatedAt)}</span>
+                </p>
+              )}
+              {isDisputeOutcome && escalationReason && (
+                <p className="whitespace-pre-wrap break-words text-zinc-800">
+                  <span className="font-semibold text-zinc-900">Escalation reason:</span> {linkify(escalationReason)}
+                </p>
+              )}
+            </div>
           )}
-          {disputeReason && (
-            <p className="mb-1 text-zinc-800">
-              <span className="font-medium text-zinc-600">Reason:</span> {linkify(disputeReason)}
-            </p>
-          )}
-          {sellerResponse && (
-            <p className="mb-1 whitespace-pre-wrap break-words text-zinc-800">
-              <span className="font-medium text-zinc-600">Seller&apos;s response:</span> {linkify(sellerResponse)}
-            </p>
-          )}
-          {disputeOpenedAt && (
-            <p className="text-zinc-700">
-              <span className="font-medium text-zinc-600">Opened:</span>{" "}
-              {formatDate(disputeOpenedAt)}
-            </p>
-          )}
-          {isDisputeOutcome && m.disputeEscalatedAt && (
-            <p className="mt-1 text-zinc-700">
-              <span className="font-medium text-zinc-600">Seller escalated to admin:</span>{" "}
-              {formatDate(m.disputeEscalatedAt)}
-            </p>
-          )}
-          {isDisputeOutcome && escalationReason && (
-            <p className="mt-1 whitespace-pre-wrap break-words text-zinc-800">
-              <span className="font-medium text-zinc-600">Escalation reason:</span> {linkify(escalationReason)}
-            </p>
-          )}
-          {isDisputeOutcome && m.paidAt && (
-            <p className="mt-1 text-zinc-700">
-              <span className="font-medium text-zinc-600">Settled:</span>{" "}
-              {formatDate(m.paidAt)}
-            </p>
-          )}
-          {isDisputeOutcome && m.resolutionNote && (
-            <p className="mt-1 whitespace-pre-wrap break-words text-zinc-800">
-              <span className="font-medium text-zinc-600">Decision by StablePay:</span> {linkify(m.resolutionNote)}
-            </p>
+          {isDisputeOutcome && (m.paidAt || m.resolutionNote) && (
+            <div className="border-l-2 border-blue-500 bg-zinc-50 px-3 py-2 rounded-r-md space-y-1">
+              <p className="mb-1.5 font-semibold text-blue-600 uppercase tracking-wider text-[10px]">Decision</p>
+              {m.resolutionNote && (
+                <p className="whitespace-pre-wrap break-words text-zinc-800">
+                  <span className="font-semibold text-zinc-900">Decision by StablePay:</span> {linkify(m.resolutionNote)}
+                </p>
+              )}
+              {m.paidAt && (
+                <p className="text-zinc-700">
+                  <span className="font-semibold text-zinc-900">Settled:</span> {formatDate(m.paidAt)}
+                </p>
+              )}
+            </div>
           )}
         </div>
       )}
