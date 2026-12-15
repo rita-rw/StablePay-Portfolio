@@ -3,19 +3,20 @@ import { MilestoneStatus } from "../../generated/prisma/enums";
 import type { Escrow, Milestone } from "../../generated/prisma/client";
 import { prisma } from "../prisma";
 import { escrowReadAbi } from "../abi/StablePayEscrow.read.abi";
-import { disputeResolvedEvent, escrowCancelledEvent, fundedEvent, projectRejectedEvent } from "../abi/events";
+import { disputeEscalatedEvent, disputeResolvedEvent, escrowCancelledEvent, fundedEvent, projectRejectedEvent } from "../abi/events";
 import { MILESTONE_STATUS_MAP, backfillClient, blockDate, getLogsInChunks, milestoneKey } from "./chain";
 import { seedMissingEscrowFromChain } from "./seed";
 
-/** Block time of a close event. Null if it is not in the recent window or the RPC refuses the read. */
-export async function readCancelledAt(
-  logClient: typeof backfillClient,
-  address: `0x${string}`,
-  events: Array<typeof escrowCancelledEvent | typeof projectRejectedEvent> = [escrowCancelledEvent, projectRejectedEvent],
-): Promise<Date | null> {
-  // Public Base Sepolia RPC rejects eth_getLogs ranges above 1,000 blocks.
-  // ~30k blocks is about 16 hours, enough for a cancel made during this session.
-  const CHUNK = 999n;
+type LogFetcher = (fromBlock: bigint, toBlock: bigint) => Promise<Array<{ blockNumber: bigint | null }>>;
+
+/**
+ * Block time of the newest matching log in the recent window, searching backwards.
+ * Null if nothing is found or the RPC refuses the reads.
+ */
+async function findRecentLogTime(logClient: typeof backfillClient, fetchers: LogFetcher[]): Promise<Date | null> {
+  // Public Base Sepolia RPC rejects eth_getLogs ranges above 200 blocks.
+  // ~30k blocks is about 16 hours, enough for an event made during this session.
+  const CHUNK = 199n;
   const MAX_LOOKBACK_BLOCKS = 30_000n;
   let latest: bigint;
   try {
@@ -28,10 +29,10 @@ export async function readCancelledAt(
 
   while (end >= floor) {
     const start = end - CHUNK > floor ? end - CHUNK : floor;
-    for (const event of events) {
+    for (const fetchLogs of fetchers) {
       try {
-        const logs = await logClient.getLogs({ address, event, fromBlock: start, toBlock: end });
-        const blockNumber = logs[0]?.blockNumber;
+        const logs = await fetchLogs(start, end);
+        const blockNumber = logs.at(-1)?.blockNumber;
         if (blockNumber != null) return await blockDate(logClient, blockNumber);
       } catch {
         // Keep searching older windows.
@@ -41,6 +42,31 @@ export async function readCancelledAt(
     end = start - 1n;
   }
   return null;
+}
+
+/** Block time of a close event. Null if it is not in the recent window or the RPC refuses the read. */
+export async function readCancelledAt(
+  logClient: typeof backfillClient,
+  address: `0x${string}`,
+  events: Array<typeof escrowCancelledEvent | typeof projectRejectedEvent> = [escrowCancelledEvent, projectRejectedEvent],
+): Promise<Date | null> {
+  return findRecentLogTime(
+    logClient,
+    events.map((event) => (fromBlock, toBlock) => logClient.getLogs({ address, event, fromBlock, toBlock })),
+  );
+}
+
+/** Block time of the seller's escalation of one milestone. Null if it is not in the recent window. */
+function readEscalatedAt(logClient: typeof backfillClient, address: `0x${string}`, milestoneIndex: number) {
+  return findRecentLogTime(logClient, [
+    (fromBlock, toBlock) => logClient.getLogs({
+      address,
+      event: disputeEscalatedEvent,
+      args: { milestoneIndex: BigInt(milestoneIndex) },
+      fromBlock,
+      toBlock,
+    }),
+  ]);
 }
 
 /** Dispute fields the contract zeroes in resubmitDuringDispute. */
@@ -182,9 +208,16 @@ export async function syncEscrowState(
     const rawOnChainStatus = MILESTONE_STATUS_MAP[Number(result[1])] ?? "PENDING";
     const dbMilestone = escrow.milestones.find((m) => m.milestoneIndex === i);
 
-    // On-chain has no ESCALATED enum — preserve it when the DB flag is set
+    // On-chain has no ESCALATED enum. sellerEscalate only moves disputeOpenedBy from the
+    // buyer to the seller, so a buyer's dispute now owned by the seller was escalated —
+    // even if the listener missed the DisputeEscalated event.
+    const onChainOpenedBy = (result[6] as string).toLowerCase();
+    const missedEscalation =
+      !!dbMilestone && !dbMilestone.isEscalated && rawOnChainStatus === "DISPUTED"
+      && dbMilestone.disputeOpenedBy?.toLowerCase() === escrow.buyer.toLowerCase()
+      && onChainOpenedBy === escrow.seller.toLowerCase();
     const onChainMilestoneStatus =
-      dbMilestone?.isEscalated && rawOnChainStatus === "DISPUTED"
+      (dbMilestone?.isEscalated || missedEscalation) && rawOnChainStatus === "DISPUTED"
         ? "ESCALATED" as const
         : rawOnChainStatus;
 
@@ -246,7 +279,16 @@ export async function syncEscrowState(
 
     const needsStatusCorrection = correctedStatus && dbMilestone.status !== correctedStatus;
 
-    if (needsStatusUpdate || needsSubmittedAt || needsDisputeAt || needsDisputeClear || needsPaidAt || needsAwardBackfill || needsStatusCorrection) {
+    let escalationData = {};
+    if (missedEscalation) {
+      escalationData = {
+        isEscalated: true,
+        disputeEscalatedAt: await readEscalatedAt(rpc, address, i) ?? new Date(),
+        disputeEscalatedBy: getAddress(escrow.seller),
+      };
+    }
+
+    if (needsStatusUpdate || needsSubmittedAt || needsDisputeAt || needsDisputeClear || needsPaidAt || needsAwardBackfill || needsStatusCorrection || missedEscalation) {
       await prisma.milestone.update({
         where: milestoneKey(escrow.id, i),
         data: {
@@ -260,12 +302,14 @@ export async function syncEscrowState(
           ...(needsDisputeClear ? clearedDisputeData() : {}),
           ...(sellerAwardValue ? { sellerAward: sellerAwardValue } : {}),
           ...(buyerAwardValue ? { buyerAward: buyerAwardValue } : {}),
+          ...escalationData,
         },
       });
       if (needsStatusUpdate) console.log(`[${label}] ${address} milestone ${i}: ${dbMilestone.status} → ${needsStatusCorrection ? correctedStatus : onChainMilestoneStatus}`);
       if (needsSubmittedAt) console.log(`[${label}] ${address} milestone ${i}: repaired submittedAt`);
       if (needsDisputeAt) console.log(`[${label}] ${address} milestone ${i}: repaired disputeOpenedAt`);
       if (needsDisputeClear) console.log(`[${label}] ${address} milestone ${i}: cleared dispute after resubmit`);
+      if (missedEscalation) console.log(`[${label}] ${address} milestone ${i}: repaired missed escalation`);
     }
   }
 }
